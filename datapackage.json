@@ -1,0 +1,649 @@
+{
+  "name": "us-lng-exports-by-country",
+  "title": "US LNG Exports by Country, Monthly",
+  "description": "The US shipped a record 5.5 trillion cubic feet of liquefied natural gas in 2025, from almost none in 2015. In the first nine months of 2026 Egypt and the Netherlands bought the most. Exports by month and country since 2016, with prices and pipeline exports to Mexico and Canada since 1997.",
+  "keywords": [
+    "LNG exports",
+    "US natural gas exports",
+    "liquefied natural gas",
+    "LNG by country",
+    "natural gas trade",
+    "Mexico pipeline gas",
+    "EIA"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "Public domain (US government)",
+      "path": "https://www.eia.gov/about/copyrights_reuse.php"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Energy Information Administration: U.S. Natural Gas Exports and Re-Exports by Country",
+      "path": "https://www.eia.gov/dnav/ng/ng_move_expc_s1_m.htm"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "maxLagDays": 190,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "monthly": {
+          "key": "month",
+          "dateField": "month",
+          "maxKeyLoss": 0
+        },
+        "lng-by-country": {
+          "key": [
+            "month",
+            "country"
+          ],
+          "dateField": "month",
+          "maxKeyLoss": 5
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "monthly",
+      "path": "data/monthly.csv",
+      "title": "US natural gas exports by month: liquefied gas, its price, and pipelines",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "date",
+            "description": "First day of the month."
+          },
+          {
+            "name": "lng_mmcf",
+            "type": "integer",
+            "description": "All liquefied natural gas exported, in million cubic feet. Includes small amounts by truck, and re-exports of imported gas."
+          },
+          {
+            "name": "lng_price_usd_per_mcf",
+            "type": "number",
+            "description": "Average price of the liquefied gas, US dollars per thousand cubic feet. Not published from July 1997 to December 2000."
+          },
+          {
+            "name": "pipeline_canada_mmcf",
+            "type": "integer",
+            "description": "Gas sent to Canada by pipeline, in million cubic feet."
+          },
+          {
+            "name": "pipeline_mexico_mmcf",
+            "type": "integer",
+            "description": "Gas sent to Mexico by pipeline, in million cubic feet."
+          },
+          {
+            "name": "all_exports_mmcf",
+            "type": "integer",
+            "description": "All natural gas exports, in million cubic feet."
+          }
+        ]
+      }
+    },
+    {
+      "name": "lng-by-country",
+      "path": "data/lng-by-country.csv",
+      "title": "US liquefied natural gas exports by ship, by month and country",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month",
+          "country"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "date",
+            "description": "First day of the month, from February 2016."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country the cargo went to."
+          },
+          {
+            "name": "iso3",
+            "type": "string",
+            "description": "Three-letter country code."
+          },
+          {
+            "name": "lng_mmcf",
+            "type": "integer",
+            "description": "Liquefied natural gas sent by ship, in million cubic feet. Months with none have no row."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "growth",
+      "title": "US exports of liquefied gas went from almost nothing in 2015 to about 530 billion cubic feet a month by September 2026",
+      "description": "Natural gas exports, billion cubic feet a month, since 2012: liquefied gas, nearly all by ship, and gas sent to Mexico by pipeline.",
+      "resources": [
+        "monthly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.day >= '2012-01-01'"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.pipeline_mexico_mmcf) && datum.pipeline_mexico_mmcf !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.pipeline_mexico_mmcf)*(0.001)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Billion cubic feet a month",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "By pipeline to Mexico, billion cubic feet",
+                  "format": ",.0f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.lng_mmcf) && datum.lng_mmcf !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.lng_mmcf)*(0.001)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Billion cubic feet a month",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Liquefied, by ship, billion cubic feet",
+                  "format": ",.0f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2021-01-01'"
+              },
+              {
+                "calculate": "toNumber(datum.lng_mmcf)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Liquefied, by ship'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -4,
+              "dy": -46
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Billion cubic feet a month",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2023-01-01'"
+              },
+              {
+                "calculate": "toNumber(datum.pipeline_mexico_mmcf)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'By pipe to Mexico'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "center",
+              "dx": 0,
+              "dy": 40
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Billion cubic feet a month",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.lng_mmcf)*(0.001)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,'.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Billion cubic feet a month",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.pipeline_mexico_mmcf)*(0.001)",
+                "as": "v"
+              },
+              {
+                "calculate": "format(datum.v,'.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Billion cubic feet a month",
+                  "tickCount": 5
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "buyers",
+      "title": "Egypt and the Netherlands bought the most US liquefied gas in the first nine months of 2026, about a tenth each",
+      "description": "The twelve countries that took the most, billion cubic feet, January to September 2026. Egypt took none from 2019 to May 2024.",
+      "resources": [
+        "lng-by-country"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 340,
+        "transform": [
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "filter": "datum.day >= '2026-01-01' && datum.day <= '2026-09-01'"
+          },
+          {
+            "calculate": "toNumber(datum.lng_mmcf)/1000",
+            "as": "q"
+          },
+          {
+            "aggregate": [
+              {
+                "op": "sum",
+                "field": "q",
+                "as": "bcf"
+              }
+            ],
+            "groupby": [
+              "country"
+            ]
+          },
+          {
+            "window": [
+              {
+                "op": "row_number",
+                "as": "rank"
+              }
+            ],
+            "sort": [
+              {
+                "field": "bcf",
+                "order": "descending"
+              }
+            ]
+          },
+          {
+            "filter": "datum.rank <= 12"
+          },
+          {
+            "calculate": "datum.rank <= 2",
+            "as": "top"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "height": {
+                "band": 0.72
+              }
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": null,
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 13,
+                  "labelLimit": 130,
+                  "ticks": false,
+                  "domain": false
+                }
+              },
+              "x": {
+                "field": "bcf",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Billion cubic feet, January to September 2026",
+                  "tickCount": 4
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    560
+                  ]
+                }
+              },
+              "color": {
+                "condition": {
+                  "test": "datum.top",
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "bcf",
+                  "type": "quantitative",
+                  "title": "Billion cubic feet",
+                  "format": ",.0f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": null,
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 13,
+                  "labelLimit": 130,
+                  "ticks": false,
+                  "domain": false
+                }
+              },
+              "x": {
+                "field": "bcf",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Billion cubic feet, January to September 2026",
+                  "tickCount": 4
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    560
+                  ]
+                }
+              },
+              "text": {
+                "field": "bcf",
+                "type": "quantitative",
+                "format": ",.0f"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
