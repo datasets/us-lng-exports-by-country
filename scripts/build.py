@@ -57,6 +57,10 @@ assert len(seen) >= 53, ('countries gone', len(seen))
 for m in ms:
     if m < START: continue
     t = sum(int(r['lng_mmcf']) for r in out if r['month'] == m); assert abs(t - vessel[m]) <= max(30, again.get(m, 0) + 30), ('countries do not add up to the total', m, t, vessel[m])
+f = ROOT / 'data' / 'lng-by-country.csv'
+if f.exists():   # countries mixed up: many published cargoes gone or very different
+    old = {(r['month'], r['country']): int(r['lng_mmcf']) for r in csv.DictReader(open(f))}; new = {(r['month'], r['country']): int(r['lng_mmcf']) for r in out}
+    odd = [k for k, v in old.items() if abs(new.get(k, 0) - v) > max(500, .25 * v)]; assert len(odd) <= 25, ('country history rewritten', len(odd), odd[:4])
 out.sort(key=lambda r: (r['month'], r['country']))
 for name, t in (('monthly', rows), ('lng-by-country', out)):
     with open(ROOT / 'data' / f'{name}.csv', 'w', newline='') as h:

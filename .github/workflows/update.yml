@@ -26,7 +26,7 @@ jobs:
           set -euo pipefail
           pip install -q xlrd==2.0.1
           python3 scripts/build.py
-          python3 scripts/guard.py data/monthly.csv month month 150 30000 0.1 700
+          python3 scripts/guard.py data/monthly.csv month month 150 30000,lng_price_usd_per_mcf=1.5 0.15 700
       - uses: datasets/datapressr/.github/actions/data-gate@main
       - name: Commit and push
         run: |

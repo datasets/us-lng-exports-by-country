@@ -2,10 +2,10 @@ The US shipped a record 5.5 trillion cubic feet of liquefied natural gas (LNG) i
 
 ## What stands out
 
-- **LNG exports grew 26% in 2025.** They passed gas exports by pipeline in the spring of 2020, slipped back that summer, and were 533 billion cubic feet in September 2026, against 309 billion by pipeline.
-- **Egypt went from no US gas to the top of the list.** It took none from 2019 to May 2024, and 496 billion cubic feet from January to September 2026. The Netherlands took 491 billion.
-- **China almost stopped buying.** It took 213 billion cubic feet in 2024, one small cargo in 2025, and small amounts from June 2026.
-- **Europe's share moves a lot.** European countries, with Türkiye and the UK, took 34% of US cargoes in 2021, 69% in 2022 and 55% in the first nine months of 2026.
+- **LNG exports grew 26% in 2025.** They have been larger than exports by pipeline every month since March 2021. In September 2026 they were 533 billion cubic feet, against 309 billion by pipeline.
+- **Egypt went to the top of the list.** It took a few cargoes in 2016 to 2018, none from 2019 to May 2024, and 496 billion cubic feet from January to September 2026. The Netherlands took 491 billion.
+- **China almost stopped buying.** It took 213 billion cubic feet in 2024, part of one cargo in 2025, and small amounts from June 2026.
+- **Europe's share moves a lot.** European countries, with Türkiye and the UK, took 34% of US cargoes in 2021, 69% in 2022, 68% in 2025 and 55% in the first nine months of 2026.
 - **The average price was about $9 per thousand cubic feet in September 2026.** It was almost $17 in September 2022.
 
 ## Data
@@ -20,8 +20,8 @@ A billion cubic feet is about 28 million cubic metres.
 - **The country is where the ship unloads.** Gas landed in the Netherlands or Belgium may be used in the countries next door.
 - **Before 2016 the exports were small**: LNG from Alaska, trucks to Mexico, and foreign gas sent on from US ports. That is why the country table starts when the first new terminal on the Gulf coast began shipping.
 - **Egypt and the Netherlands are close.** A revision could change which is first.
-- **Country cargoes add up to the total by ship**, not to all LNG: a few trucks a month go to Canada or Mexico.
-- **The price is an average of what was reported**, mixing long contracts and single cargoes. It leaves out the cost of shipping, except to Japan.
+- **Country cargoes add up to the total by ship**, not to all LNG: a few trucks a month go to Canada.
+- **The price is an average of what was reported**, mixing long contracts and single cargoes. For Japan it is the price on arrival, so it includes shipping.
 - **Recent months are preliminary.** The EIA revises them.
 
 ## Source and licence
