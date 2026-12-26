@@ -278,7 +278,7 @@
                 "filter": "datum.day == '2021-01-01'"
               },
               {
-                "calculate": "toNumber(datum.lng_mmcf)*(1)",
+                "calculate": "toNumber(datum.lng_mmcf)*(0.001)",
                 "as": "v"
               },
               {
@@ -327,10 +327,10 @@
           {
             "transform": [
               {
-                "filter": "datum.day == '2023-01-01'"
+                "filter": "datum.day == '2015-06-01'"
               },
               {
-                "calculate": "toNumber(datum.pipeline_mexico_mmcf)*(1)",
+                "calculate": "toNumber(datum.pipeline_mexico_mmcf)*(0.001)",
                 "as": "v"
               },
               {
@@ -344,8 +344,8 @@
               "fontWeight": 600,
               "color": "#6b7280",
               "align": "center",
-              "dx": 0,
-              "dy": 40
+              "dx": 4,
+              "dy": -30
             },
             "encoding": {
               "x": {
@@ -554,11 +554,24 @@
               "y": {
                 "field": "country",
                 "type": "nominal",
-                "sort": null,
+                "sort": [
+                  "Egypt",
+                  "Netherlands",
+                  "Italy",
+                  "France",
+                  "Spain",
+                  "Germany",
+                  "South Korea",
+                  "India",
+                  "Japan",
+                  "Taiwan",
+                  "United Kingdom",
+                  "Poland"
+                ],
                 "axis": {
                   "title": "",
                   "labelFontSize": 13,
-                  "labelLimit": 130,
+                  "labelLimit": 220,
                   "ticks": false,
                   "domain": false
                 }
@@ -567,7 +580,7 @@
                 "field": "bcf",
                 "type": "quantitative",
                 "axis": {
-                  "title": "Billion cubic feet, January to September 2026",
+                  "title": "Billion cubic feet",
                   "tickCount": 4
                 },
                 "scale": {
@@ -612,11 +625,24 @@
               "y": {
                 "field": "country",
                 "type": "nominal",
-                "sort": null,
+                "sort": [
+                  "Egypt",
+                  "Netherlands",
+                  "Italy",
+                  "France",
+                  "Spain",
+                  "Germany",
+                  "South Korea",
+                  "India",
+                  "Japan",
+                  "Taiwan",
+                  "United Kingdom",
+                  "Poland"
+                ],
                 "axis": {
                   "title": "",
                   "labelFontSize": 13,
-                  "labelLimit": 130,
+                  "labelLimit": 220,
                   "ticks": false,
                   "domain": false
                 }
@@ -625,7 +651,7 @@
                 "field": "bcf",
                 "type": "quantitative",
                 "axis": {
-                  "title": "Billion cubic feet, January to September 2026",
+                  "title": "Billion cubic feet",
                   "tickCount": 4
                 },
                 "scale": {

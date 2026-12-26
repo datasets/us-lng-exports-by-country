@@ -13,7 +13,7 @@ The US shipped a record 5.5 trillion cubic feet of liquefied natural gas (LNG) i
 - `data/monthly.csv`: one row per month since January 1997: all LNG and its average price, pipeline gas to Canada and Mexico, and all gas exports.
 - `data/lng-by-country.csv`: one row per country and month since February 2016, for gas sent by ship. A month with none has no row.
 
-One thousand million cubic feet is a billion. A billion cubic feet is about 28 million cubic metres.
+A billion cubic feet is about 28 million cubic metres.
 
 ## Caveats
 
