@@ -42,7 +42,7 @@
             "country"
           ],
           "dateField": "month",
-          "maxKeyLoss": 5
+          "maxKeyLoss": 0.0018
         }
       }
     }
